@@ -1,0 +1,23 @@
+services:
+  car-model-database:
+    image: 'postgres:16-alpine'
+    container_name: ${DB_HOST:-car-model-database}
+    hostname: ${DB_HOST:-car-model-database}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-car-model}
+      POSTGRES_PASSWORD: ${DB_PASS:-car-model}
+      POSTGRES_DB: ${DB_NAME:-car-model}
+    volumes:
+      - db:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-d", "${DB_NAME:-car-model}", "-U", "${DB_USER:-car-model}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  db:
